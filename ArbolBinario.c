@@ -1,6 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
-
+ 
 typedef struct _Nodo
 {
     int dato;
@@ -72,7 +72,7 @@ int preOrden(Tnodo *arbol)
 {
     if (arbol != NULL)
     {
-        printf("%d", arbol->dato);
+        printf("%d,", arbol->dato);
         preOrden(arbol->izq);
         preOrden(arbol->der);
         return 1;
@@ -143,6 +143,7 @@ int main()
         op = mnsj();
         system("cls");
         funciones(op, &arbol);
+        printf("\n");
         system("pause");
     } while (op != 0);
 
