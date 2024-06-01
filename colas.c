@@ -3,7 +3,7 @@
 typedef struct _Nodo
 {
     int num;
-    struct nodo *siguiente;
+    struct _Nodo *siguiente;
 } Tnodo;
 
 typedef struct _Cola
@@ -13,7 +13,8 @@ typedef struct _Cola
 
 Tnodo *crear_nodo(int *n);
 void encolar(int *dato, TCola *cola, int *i);
-int desencolar(TCola *cola, int *i);
+int desencolar(TCola *cola, int *i, int op);
+void elementos_cola(TCola *cola, int op);
 void printCola(TCola *cola);
 
 int pedir_num(void);
@@ -38,7 +39,6 @@ int main()
     return 0;
 }
 
-// encolar, desencolar, checar su tamanio y verificar si esta vacio
 
 int pedir_num(void)
 {
@@ -56,9 +56,12 @@ int mnsj(void)
     printf("           --- MENU --- \n");
     printf("1- Agregar nodo a la cola\n");
     printf("2- Eliminar nodo de la cola\n");
-    printf("3- Imprimir cola\n");
+    printf("3- Elemento del frente\n");
+    printf("4- Verificar cola vacia\n");
+    printf("5- Obtener tamanio\n");
+    printf("6- Vaciar cola\n");
     printf("0- SALIR\n");
-    op = validar("Ingresa una opcion: ", 0, 3);
+    op = validar("Ingresa una opcion: ", 0, 6);
     system("CLS");
     return op;
 }
@@ -74,11 +77,27 @@ void funciones(int op, TCola *cola, int *i)
         encolar(&num, cola, i);
         break;
     case 2: // desencolar
-        retorno = desencolar(cola, i);
-        printf("Numero %d eliminado", retorno);
+        retorno = desencolar(cola, i, 1);
+        if (retorno == -1)
+        {
+            printf("La pila se encuentra vacia\n");
+        }
+        else
+        {
+            printf("Numero eliminado: %d\n", retorno);
+        }
         break;
-    case 3: // imprimir
+    case 3: // imprimir primer elemento
         printCola(cola);
+        break;
+    case 4: // verificar cola vacia
+        elementos_cola(cola, 1);
+        break;
+    case 5: // obtener tamanio
+        elementos_cola(cola, 2);
+        break;
+    case 6: // vaciar cola completamente
+        desencolar(cola,i,2);
         break;
     }
 }
@@ -113,38 +132,70 @@ void encolar(int *dato, TCola *cola, int *i)
     (*i)++;
 }
 
-int desencolar(TCola *cola, int *i)
+int desencolar(TCola *cola, int *i, int op)
 {
-    if (cola->tope == NULL)
+    if (op == 1) // eliminar nodo de la cola
     {
-        printf("La cola se encuentra vacia\n");
+        if (cola->tope == NULL)
+        {
+            return -1;
+        }
+        else
+        {
+            Tnodo *temp = cola->tope;
+            cola->tope = cola->tope->siguiente;
+            int num = temp->num; // Obtener el número antes de liberar la memoria
+            (*i)--;
+            free(temp);
+            return num;
+        }
     }
-    else
+    else // vaciar cola completamente
     {
-        Tnodo *temp = cola->tope;
-        cola->tope = cola->tope->siguiente;
-        (*i)--;
-        return (temp->num);
+        int num = -1;
+        while (cola->tope != NULL)
+        {
+            Tnodo *temp = cola->tope;
+            cola->tope = cola->tope->siguiente;
+            num = temp->num; 
+            free(temp);
+            (*i)--;
+        }
+        return num;
     }
 }
 
 void printCola(TCola *cola)
 {
-    int i=0;
     if (cola->tope == NULL) // cola vacia
     {
         printf("La cola se encuentra vacia\n");
     }
     else
     {
-        Tnodo *temp = cola->tope;
-        while (temp != NULL)
-        {
-            printf("Dato en cola [%d]: %d\n", i++, temp->num);
-            temp = temp->siguiente;
-        }
+        printf("Primer elemento: [%d]", cola->tope->num);
     }
 }
 
-// para desencolar, se elimina el primer elemento,
-// ahora el tope sera  el siguiente del tope anterior
+void elementos_cola(TCola *cola, int op)
+{
+    if (cola->tope == NULL)
+    {
+        printf("La cola se encuentra vacia\n");
+    }
+    else if (op == 1)
+    {
+        printf("La cola no esta vacia\n");
+    }
+    else
+    {
+        int i = 0;
+        Tnodo *temp = cola->tope;
+        while (temp != NULL)
+        {
+            temp = temp->siguiente;
+            i++;
+        }
+        printf("Pila con %d elementos\n", i);
+    }
+}
