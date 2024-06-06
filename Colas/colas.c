@@ -1,7 +1,6 @@
 #include "Bocanada.h"
 #include "Colas.h"
 
-
 int mnsj(void)
 {
     int op;
